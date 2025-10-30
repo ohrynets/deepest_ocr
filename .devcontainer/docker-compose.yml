@@ -1,0 +1,30 @@
+services:
+  app:
+    #image: hyoneda1123/yolox:dev
+    build: 
+      context: .
+      dockerfile: Dockerfile
+      args:
+        - USERNAME=${USERNAME:-vscode}
+        - USER_UID=${USER_UID:-1000}
+        - USER_GID=${USER_GID:-1000}
+    environment:
+      - PYTORCH_CUDA_ALLOC_CONF=max_split_size_mb:128,expandable_segments:True
+      - HF_TOKEN=${HF_TOKEN:-TOKEN}
+    volumes:
+      - /home/grinia/workspace:/workspace
+      - ${HOME}/.ssh:/home/${USERNAME}/.ssh:ro
+    command: sleep infinity
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - python-net
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - capabilities:
+                - gpu
+
+networks:
+  python-net:
